@@ -5,6 +5,7 @@
 #include "lvgl.h"
 #include "ui.h"
 #include "wifi_manager.h"
+#include "log.h"
 
 static LilyGo_RGBPanel panel;
 
@@ -69,7 +70,7 @@ static void gif_scan()
     gif_count = 0;
     File dir = SD_MMC.open(GIF_DIR);
     if (!dir || !dir.isDirectory()) {
-        Serial.printf("Player de GIFs: pasta %s nao encontrada no SD\n", GIF_DIR);
+        LOGW("GIF", "pasta %s nao encontrada no SD", GIF_DIR);
         return;
     }
     for (File f = dir.openNextFile(); f && gif_count < MAX_GIFS; f = dir.openNextFile()) {
@@ -82,7 +83,7 @@ static void gif_scan()
         f.close();
     }
     dir.close();
-    Serial.printf("Player de GIFs: %d arquivo(s) encontrado(s)\n", gif_count);
+    LOGI("GIF", "%d arquivo(s) encontrado(s)", gif_count);
 }
 
 // Exibe o GIF de indice informado (com wrap-around). A centralizacao e feita
@@ -174,8 +175,15 @@ void setup()
     }
 
     // Monta o cartao SD (necessario para ler os GIFs em /gifs)
-    if (!panel.installSD()) {
-        Serial.println("Aviso: cartao SD nao encontrado/nao montado");
+    bool sd_ok = panel.installSD();
+
+    // Inicializa o sistema de log no SD (depende do SD montado). Mesmo sem SD,
+    // os logs seguem saindo pelo Serial.
+    log_begin();
+    if (sd_ok) {
+        LOGI("SD", "cartao montado com sucesso");
+    } else {
+        LOGW("SD", "cartao nao encontrado/nao montado");
     }
 
     // Inicializa o LVGL

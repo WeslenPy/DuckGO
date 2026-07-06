@@ -53,7 +53,9 @@
 
 #if LV_USE_STDLIB_MALLOC == LV_STDLIB_BUILTIN
     /*Size of the memory available for `lv_malloc()` in bytes (>= 2kB)*/
-    #define LV_MEM_SIZE (1U * 1024U * 1024U)          /*[bytes]*/
+    /*Large enough to hold the full-size layer buffers required by transformed
+      (scaled/rotated) widgets. Allocated from PSRAM (see LV_MEM_POOL_ALLOC).*/
+    #define LV_MEM_SIZE (4U * 1024U * 1024U)          /*[bytes]*/
 
     /*Size of the memory expand for `lv_malloc()` in bytes*/
     #define LV_MEM_POOL_EXPAND_SIZE 0
@@ -62,8 +64,9 @@
     #define LV_MEM_ADR 0     /*0: unused*/
     /*Instead of an address give a memory allocator that will be called to get a memory pool for LVGL. E.g. my_malloc*/
     #if LV_MEM_ADR == 0
-        #define LV_MEM_POOL_INCLUDE <stdlib.h>
-        #define LV_MEM_POOL_ALLOC malloc
+        /*Allocate the LVGL pool explicitly in PSRAM (ESP32-S3 has 8MB octal PSRAM).*/
+        #define LV_MEM_POOL_INCLUDE "esp_heap_caps.h"
+        #define LV_MEM_POOL_ALLOC(size) heap_caps_malloc((size), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
     #endif
 #endif  /*LV_USE_STDLIB_MALLOC == LV_STDLIB_BUILTIN*/
 

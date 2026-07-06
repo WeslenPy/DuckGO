@@ -22,6 +22,10 @@ void wifi_loop(void);
 void wifi_start_scan(void);
 bool wifi_is_connected(void);
 
+// Apaga as credenciais salvas (NVS) e desconecta. Util quando uma senha
+// errada ficou presa e o dispositivo entra em loop de AUTH_EXPIRE.
+void wifi_forget(void);
+
 #ifdef __cplusplus
 }
 #endif

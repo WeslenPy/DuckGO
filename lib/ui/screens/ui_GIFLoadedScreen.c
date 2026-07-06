@@ -8,6 +8,15 @@
 lv_obj_t * ui_GIFLoadedScreen = NULL;
 lv_obj_t * ui_GIFPlayLoadedBox = NULL;
 // event funtions
+void ui_event_GIFLoadedScreen(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+
+    if(event_code == LV_EVENT_GESTURE &&  lv_indev_get_gesture_dir(lv_indev_active()) == LV_DIR_RIGHT) {
+        lv_indev_wait_release(lv_indev_active());
+        _ui_screen_change(&ui_HomeScreen, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_HomeScreen_screen_init);
+    }
+}
 
 // build funtions
 
@@ -24,6 +33,8 @@ void ui_GIFLoadedScreen_screen_init(void)
     lv_obj_set_flex_flow(ui_GIFPlayLoadedBox, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(ui_GIFPlayLoadedBox, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_remove_flag(ui_GIFPlayLoadedBox, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    lv_obj_add_event_cb(ui_GIFLoadedScreen, ui_event_GIFLoadedScreen, LV_EVENT_ALL, NULL);
 
 }
 

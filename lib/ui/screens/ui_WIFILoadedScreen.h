@@ -13,6 +13,7 @@ extern "C" {
 // SCREEN: ui_WIFILoadedScreen
 extern void ui_WIFILoadedScreen_screen_init(void);
 extern void ui_WIFILoadedScreen_screen_destroy(void);
+extern void ui_event_WIFILoadedScreen(lv_event_t * e);
 extern lv_obj_t * ui_WIFILoadedScreen;
 extern lv_obj_t * ui_WIFIBoxListContainer;
 // CUSTOM VARIABLES

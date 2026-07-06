@@ -13,6 +13,7 @@ extern "C" {
 // SCREEN: ui_MusicScreen
 extern void ui_MusicScreen_screen_init(void);
 extern void ui_MusicScreen_screen_destroy(void);
+extern void ui_event_MusicScreen(lv_event_t * e);
 extern lv_obj_t * ui_MusicScreen;
 extern lv_obj_t * ui_MusicContainer;
 extern lv_obj_t * ui_skipBackButton;

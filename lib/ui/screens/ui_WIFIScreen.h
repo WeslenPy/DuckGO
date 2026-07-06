@@ -15,6 +15,7 @@ extern void ui_WIFIScreen_screen_init(void);
 extern void ui_WIFIScreen_screen_destroy(void);
 extern void ui_event_WIFIScreen(lv_event_t * e);
 extern lv_obj_t * ui_WIFIScreen;
+extern void ui_event_WIFIButton(lv_event_t * e);
 extern lv_obj_t * ui_WIFIButton;
 // CUSTOM VARIABLES
 extern lv_obj_t * uic_WIFIScreen;

@@ -45,6 +45,7 @@ void ui_MusicScreen_screen_init(void)
     lv_obj_set_x(ui_skipBackButton, -53);
     lv_obj_set_y(ui_skipBackButton, 256);
     lv_obj_set_align(ui_skipBackButton, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_skipBackButton, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_transform_scale(ui_skipBackButton, 70, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_musicTitle = lv_label_create(ui_MusicContainer);
@@ -77,6 +78,7 @@ void ui_MusicScreen_screen_init(void)
     lv_obj_set_x(ui_skipBackButton1, 295);
     lv_obj_set_y(ui_skipBackButton1, 326);
     lv_obj_set_align(ui_skipBackButton1, LV_ALIGN_CENTER);
+    lv_obj_remove_flag(ui_skipBackButton1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_transform_rotation(ui_skipBackButton1, 1800, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_transform_scale(ui_skipBackButton1, 70, LV_PART_MAIN | LV_STATE_DEFAULT);
 

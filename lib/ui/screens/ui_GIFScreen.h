@@ -13,6 +13,7 @@ extern "C" {
 // SCREEN: ui_GIFScreen
 extern void ui_GIFScreen_screen_init(void);
 extern void ui_GIFScreen_screen_destroy(void);
+extern void ui_event_GIFScreen(lv_event_t * e);
 extern lv_obj_t * ui_GIFScreen;
 extern lv_obj_t * ui_GIFPlayBox;
 extern lv_obj_t * ui_GIFLoading;

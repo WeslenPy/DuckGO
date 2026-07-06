@@ -10,6 +10,15 @@ lv_obj_t * ui_WIFIBoxContainer = NULL;
 lv_obj_t * ui_WIFILoadSpinner = NULL;
 lv_obj_t * ui_loadWIFI = NULL;
 // event funtions
+void ui_event_WIFIListenerScreen(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+
+    if(event_code == LV_EVENT_GESTURE &&  lv_indev_get_gesture_dir(lv_indev_active()) == LV_DIR_RIGHT) {
+        lv_indev_wait_release(lv_indev_active());
+        _ui_screen_change(&ui_HomeScreen, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_HomeScreen_screen_init);
+    }
+}
 
 // build funtions
 
@@ -45,6 +54,8 @@ void ui_WIFIListenerScreen_screen_init(void)
     lv_obj_set_align(ui_loadWIFI, LV_ALIGN_CENTER);
     lv_label_set_text(ui_loadWIFI, "Buscando...");
     lv_obj_set_style_text_font(ui_loadWIFI, &lv_font_montserrat_46, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    lv_obj_add_event_cb(ui_WIFIListenerScreen, ui_event_WIFIListenerScreen, LV_EVENT_ALL, NULL);
 
 }
 

@@ -13,6 +13,7 @@ extern "C" {
 // SCREEN: ui_WIFIListenerScreen
 extern void ui_WIFIListenerScreen_screen_init(void);
 extern void ui_WIFIListenerScreen_screen_destroy(void);
+extern void ui_event_WIFIListenerScreen(lv_event_t * e);
 extern lv_obj_t * ui_WIFIListenerScreen;
 extern lv_obj_t * ui_WIFIBoxContainer;
 extern lv_obj_t * ui_WIFILoadSpinner;

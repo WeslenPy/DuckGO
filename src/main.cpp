@@ -1,7 +1,10 @@
 #include <Arduino.h>
 #include <LilyGo_RGBPanel.h>
+#include <FS.h>
+#include <SD_MMC.h>
 #include "lvgl.h"
 #include "ui.h"
+#include "wifi_manager.h"
 
 static LilyGo_RGBPanel panel;
 
@@ -29,18 +32,135 @@ static void touch_read_cb(lv_indev_t *indev, lv_indev_data_t *data)
     }
 }
 
+// ===================== Player de GIFs (le do SD /gifs) =====================
+// Pasta no cartao SD onde ficam os GIFs.
+#define GIF_DIR          "/gifs"
+// Prefixo para o driver de filesystem POSIX do LVGL (LV_FS_POSIX_LETTER = 'F').
+#define GIF_FS_LETTER    "F:"
+// Ponto de montagem do SD_MMC (VFS do ESP-IDF), definido por installSD().
+#define GIF_MOUNT        "/sdcard"
+// Limite de GIFs indexados e intervalo de troca automatica.
+#define MAX_GIFS         64
+#define GIF_INTERVAL_MS  8000
+
+static lv_obj_t   *gif_widget = NULL;   // objeto lv_gif que exibe a animacao
+static lv_timer_t *gif_timer  = NULL;   // troca automatica entre GIFs
+static String      gif_paths[MAX_GIFS]; // caminhos no formato "F:/sdcard/gifs/arq.gif"
+static int         gif_count  = 0;
+static int         gif_index  = 0;
+
+// Extrai apenas o nome do arquivo de um caminho (compat. com variacoes de name()).
+static String gif_base_name(const String &path)
+{
+    int slash = path.lastIndexOf('/');
+    return (slash >= 0) ? path.substring(slash + 1) : path;
+}
+
+static bool gif_is_gif(const String &name)
+{
+    String n = name;
+    n.toLowerCase();
+    return n.endsWith(".gif");
+}
+
+// Varre a pasta /gifs do SD e monta a lista de caminhos para o LVGL.
+static void gif_scan()
+{
+    gif_count = 0;
+    File dir = SD_MMC.open(GIF_DIR);
+    if (!dir || !dir.isDirectory()) {
+        Serial.printf("Player de GIFs: pasta %s nao encontrada no SD\n", GIF_DIR);
+        return;
+    }
+    for (File f = dir.openNextFile(); f && gif_count < MAX_GIFS; f = dir.openNextFile()) {
+        if (!f.isDirectory()) {
+            String base = gif_base_name(String(f.name()));
+            if (gif_is_gif(base)) {
+                gif_paths[gif_count++] = String(GIF_FS_LETTER) + GIF_MOUNT + GIF_DIR + "/" + base;
+            }
+        }
+        f.close();
+    }
+    dir.close();
+    Serial.printf("Player de GIFs: %d arquivo(s) encontrado(s)\n", gif_count);
+}
+
+// Exibe o GIF de indice informado (com wrap-around). A centralizacao e feita
+// pelo layout flex do container (ui_GIFPlayLoadedBox).
+static void gif_show(int idx)
+{
+    if (gif_count == 0 || gif_widget == NULL) {
+        return;
+    }
+    gif_index = ((idx % gif_count) + gif_count) % gif_count;
+    lv_gif_set_src(gif_widget, gif_paths[gif_index].c_str());
+}
+
+// Troca automatica de GIF no intervalo definido.
+static void gif_timer_cb(lv_timer_t *t)
+{
+    if (gif_count > 1) {
+        gif_show(gif_index + 1);
+    }
+}
+
+// Popula a tela GIFLoadedScreen (gerada no SquareLine) com o player de GIFs.
+// Chamar depois de ui_init() (quando ui_GIFPlayLoadedBox ja existe).
+static void gif_player_init()
+{
+    gif_scan();
+
+    if (gif_count == 0) {
+        lv_obj_t *label = lv_label_create(ui_GIFPlayLoadedBox);
+        lv_label_set_text(label, "Nenhum GIF em " GIF_DIR);
+        lv_obj_center(label);
+        return;
+    }
+
+    // Centraliza o GIF dentro do container flex da tela gerada
+    lv_obj_set_flex_align(ui_GIFPlayLoadedBox, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+
+    gif_widget = lv_gif_create(ui_GIFPlayLoadedBox);
+    gif_show(0);
+
+    gif_timer = lv_timer_create(gif_timer_cb, GIF_INTERVAL_MS, NULL);
+}
+
 // ---- Logica customizada da UI (mantida fora da pasta lib/ui gerada) ----
-// Ao carregar a LogoScreen, apos um pequeno delay, transiciona para a
-// HomeScreen com animacao de fade. Delay e animacao sao nao-bloqueantes.
+// Fluxo: LogoScreen -> GIFScreen ("Buscando...") -> GIFLoadedScreen (player).
+
+// Apos exibir a tela de "Buscando..." por um instante, vai para a GIFLoadedScreen.
+static void go_to_gifloaded_cb(lv_timer_t *t)
+{
+    lv_screen_load_anim(ui_GIFLoadedScreen, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, false);
+}
+
+// Ao carregar a LogoScreen, apos um pequeno delay, vai para a tela de busca.
 static void on_logo_loaded(lv_event_t *e)
 {
-    lv_screen_load_anim(ui_HomeScreen, LV_SCR_LOAD_ANIM_FADE_ON, 500, 1500, false);
+    lv_screen_load_anim(ui_GIFScreen, LV_SCR_LOAD_ANIM_FADE_ON, 500, 1500, false);
+}
+
+// Ao carregar a GIFScreen (loading), agenda a troca para a GIFLoadedScreen.
+static void on_gifscreen_loaded(lv_event_t *e)
+{
+    lv_timer_t *t = lv_timer_create(go_to_gifloaded_cb, 1500, NULL);
+    lv_timer_set_repeat_count(t, 1);   // dispara uma vez e se auto-remove
+}
+
+// Ao abrir a tela de busca de WiFi, inicia a varredura de redes.
+static void on_wifi_listener_loaded(lv_event_t *e)
+{
+    wifi_start_scan();
 }
 
 // Registra os callbacks de eventos das telas. Chamar depois de ui_init().
 static void app_ui_hooks()
 {
     lv_obj_add_event_cb(ui_LogoScreen, on_logo_loaded, LV_EVENT_SCREEN_LOADED, NULL);
+    lv_obj_add_event_cb(ui_GIFScreen, on_gifscreen_loaded, LV_EVENT_SCREEN_LOADED, NULL);
+    lv_obj_add_event_cb(ui_WIFIListenerScreen, on_wifi_listener_loaded, LV_EVENT_SCREEN_LOADED, NULL);
 }
 
 void setup()
@@ -51,6 +171,11 @@ void setup()
             printf("Erro: falha ao inicializar o painel T-RGB\n");
             delay(1000);
         }
+    }
+
+    // Monta o cartao SD (necessario para ler os GIFs em /gifs)
+    if (!panel.installSD()) {
+        Serial.println("Aviso: cartao SD nao encontrado/nao montado");
     }
 
     // Inicializa o LVGL
@@ -81,8 +206,14 @@ void setup()
     // Inicializa a interface criada no SquareLine
     ui_init();
 
+    // Cria o player de GIFs (varre o SD e monta a tela dedicada)
+    gif_player_init();
+
     // Registra a logica customizada da UI (transicoes, eventos, etc.)
     app_ui_hooks();
+
+    // Inicializa o WiFi (carrega credenciais salvas e tenta reconectar)
+    wifi_begin();
 
     // Liga o backlight
     panel.setBrightness(16);
@@ -90,6 +221,7 @@ void setup()
 
 void loop()
 {
+    wifi_loop();
     lv_timer_handler();
     delay(2);
 }

@@ -29,6 +29,20 @@ static void touch_read_cb(lv_indev_t *indev, lv_indev_data_t *data)
     }
 }
 
+// ---- Logica customizada da UI (mantida fora da pasta lib/ui gerada) ----
+// Ao carregar a LogoScreen, apos um pequeno delay, transiciona para a
+// HomeScreen com animacao de fade. Delay e animacao sao nao-bloqueantes.
+static void on_logo_loaded(lv_event_t *e)
+{
+    lv_screen_load_anim(ui_HomeScreen, LV_SCR_LOAD_ANIM_FADE_ON, 500, 1500, false);
+}
+
+// Registra os callbacks de eventos das telas. Chamar depois de ui_init().
+static void app_ui_hooks()
+{
+    lv_obj_add_event_cb(ui_LogoScreen, on_logo_loaded, LV_EVENT_SCREEN_LOADED, NULL);
+}
+
 void setup()
 {
     // Inicializa o painel (display + touch). Detecta o modelo automaticamente.
@@ -66,6 +80,9 @@ void setup()
 
     // Inicializa a interface criada no SquareLine
     ui_init();
+
+    // Registra a logica customizada da UI (transicoes, eventos, etc.)
+    app_ui_hooks();
 
     // Liga o backlight
     panel.setBrightness(16);

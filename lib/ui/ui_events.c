@@ -7,5 +7,6 @@
 
 void logo_screen_loaded(lv_event_t * e)
 {
+    lv_screen_load_anim(ui_HomeScreen, LV_SCR_LOAD_ANIM_FADE_ON, 500, 1500, false);
 	// Your code here
 }

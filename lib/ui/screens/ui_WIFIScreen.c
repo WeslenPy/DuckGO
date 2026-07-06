@@ -10,6 +10,15 @@ lv_obj_t * uic_WIFIScreen;
 lv_obj_t * ui_WIFIScreen = NULL;
 lv_obj_t * ui_WIFIButton = NULL;
 // event funtions
+void ui_event_WIFIScreen(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+
+    if(event_code == LV_EVENT_GESTURE &&  lv_indev_get_gesture_dir(lv_indev_active()) == LV_DIR_LEFT) {
+        lv_indev_wait_release(lv_indev_active());
+        _ui_screen_change(&ui_HomeScreen, LV_SCR_LOAD_ANIM_FADE_ON, 500, 0, &ui_HomeScreen_screen_init);
+    }
+}
 
 // build funtions
 
@@ -26,6 +35,7 @@ void ui_WIFIScreen_screen_init(void)
     lv_obj_set_y(ui_WIFIButton, -14);
     lv_obj_set_align(ui_WIFIButton, LV_ALIGN_CENTER);
 
+    lv_obj_add_event_cb(ui_WIFIScreen, ui_event_WIFIScreen, LV_EVENT_ALL, NULL);
     uic_WIFIScreen = ui_WIFIScreen;
     uic_WIFIButton = ui_WIFIButton;
 

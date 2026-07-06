@@ -20,6 +20,12 @@ extern "C" {
 
 #include "screens/ui_LogoScreen.h"
 #include "screens/ui_WIFIScreen.h"
+#include "screens/ui_HomeScreen.h"
+#include "screens/ui_MusicScreen.h"
+#include "screens/ui_WIFIListenerScreen.h"
+#include "screens/ui_WIFILoadedScreen.h"
+#include "screens/ui_GIFScreen.h"
+#include "screens/ui_GIFLoadedScreen.h"
 
 ///////////////////// VARIABLES ////////////////////
 
@@ -30,6 +36,14 @@ extern lv_obj_t * ui____initial_actions0;
 
 // IMAGES AND IMAGE SETS
 LV_IMG_DECLARE(ui_img_676472322);    // assets/wifi(3).png
+LV_IMG_DECLARE(ui_img_700925266);    // assets/layout-dashboard.png
+LV_IMG_DECLARE(ui_img_headphones_png);    // assets/headphones.png
+LV_IMG_DECLARE(ui_img_1869028062);    // assets/clock-4.png
+LV_IMG_DECLARE(ui_img_orbit_png);    // assets/orbit.png
+LV_IMG_DECLARE(ui_img_281290673);    // assets/settings(4).png
+LV_IMG_DECLARE(ui_img_1330499080);    // assets/skip-back.png
+LV_IMG_DECLARE(ui_img_play_png);    // assets/play.png
+LV_IMG_DECLARE(ui_img_pause_png);    // assets/pause.png
 
 // UI INIT
 void ui_init(void);

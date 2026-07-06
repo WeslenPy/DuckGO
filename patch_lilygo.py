@@ -1,10 +1,7 @@
 Import("env")
 import os
 
-# The LilyGo-T-RGB library ships LV_Helper.cpp which only supports LVGL 8.x
-# (it raises #error on 9.x). This project targets LVGL 9 and implements its own
-# display/touch glue in src/main.cpp, so LV_Helper is unused. We neutralize the
-# source file to prevent it from breaking the build.
+
 STUB = "// Neutralized by patch_lilygo.py: incompatible with LVGL 9.x\n"
 
 libdeps_dir = env.subst("$PROJECT_LIBDEPS_DIR")

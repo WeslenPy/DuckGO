@@ -32,6 +32,12 @@ void ui_init(void)
     lv_disp_set_theme(dispp, theme);
     ui_LogoScreen_screen_init();
     ui_WIFIScreen_screen_init();
+    ui_HomeScreen_screen_init();
+    ui_MusicScreen_screen_init();
+    ui_WIFIListenerScreen_screen_init();
+    ui_WIFILoadedScreen_screen_init();
+    ui_GIFScreen_screen_init();
+    ui_GIFLoadedScreen_screen_init();
     ui____initial_actions0 = lv_obj_create(NULL);
     lv_disp_load_scr(ui_LogoScreen);
 }
@@ -40,4 +46,10 @@ void ui_destroy(void)
 {
     ui_LogoScreen_screen_destroy();
     ui_WIFIScreen_screen_destroy();
+    ui_HomeScreen_screen_destroy();
+    ui_MusicScreen_screen_destroy();
+    ui_WIFIListenerScreen_screen_destroy();
+    ui_WIFILoadedScreen_screen_destroy();
+    ui_GIFScreen_screen_destroy();
+    ui_GIFLoadedScreen_screen_destroy();
 }
